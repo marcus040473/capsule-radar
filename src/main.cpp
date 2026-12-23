@@ -129,6 +129,7 @@ static volatile bool         g_warnDirty = false;                    // new DWD 
 static volatile int          g_wxKm = WX_ZOOM_DEFAULT_KM;            // Regenradar-Zoom (NVS "wxkm")
 static int                   g_battOff = BATT_OFF_DEFAULT;           // Bildschirm aus (Akku): Index (NVS "battoff")
 static bool                  g_battDark = false;                     // screen off by the battery saver
+static bool                  g_viewAuto = false;                     // page switched for the idle clock: don't remember it
 static volatile bool         g_wxRefetch = false;                    // zoom changed: fetch the radar now
 static volatile int          g_wxView = -1;                          // ui_weather_view(), set on core 1
 static volatile bool         g_wxRadarDirty = false;
@@ -841,7 +842,7 @@ static bool g_clockHold = false;   // idle with the clock on, but an emergency i
 // dunkel ist, ruhen Sweep und Neuzeichnen und der Prozessor läuft mit BATT_DARK_CPU_MHZ.
 // Eine Notfall-Squawk in der Nähe hält den Bildschirm an (wie beim Uhr-Ruhezustand).
 static void powerTick() {
-    static const uint32_t OFF_MS[5] = { 0, 60000UL, 120000UL, 300000UL, 600000UL };
+    static const uint32_t OFF_MS[5] = { 0, 300000UL, 600000UL, 900000UL, 1800000UL };   // Nie/5/10/15/30 min
     const uint32_t offMs = OFF_MS[constrain(g_battOff, 0, 4)];
     g_battDark = g_onBattery && offMs && display::inactiveMs() > offMs && !g_clockHold;
     const int mode = !g_onBattery ? 0 : ((g_battDark || g_asleep) ? 2 : 1);
@@ -1840,7 +1841,7 @@ static void deviceSettingSet(int id, int v, bool save) {
             break;
         case UI_SET_BATTOFF:
             g_battOff = constrain(v, 0, 4);
-            nvsPutInt("battoff", g_battOff);
+            nvsPutInt("battoff2", g_battOff);
             break;
         case UI_SET_MAP:
             g_mapMode = constrain(v, 0, 2);       // loop() re-tints / hides; core 0 loads tiles only when on
@@ -1976,7 +1977,7 @@ void setup() {
         g_lastView = p.getInt("lastview", 0);
         g_milOnly = p.getBool("milonly", false);
         g_wxKm = p.getInt("wxkm", WX_ZOOM_DEFAULT_KM);
-        g_battOff = constrain(p.getInt("battoff", BATT_OFF_DEFAULT), 0, 4);
+        g_battOff = constrain(p.getInt("battoff2", BATT_OFF_DEFAULT), 0, 4);   // new scale (de18): new key
         // Migrate the old quarter-turn setting (rot=0..3) without changing existing
         // installations' orientation. New firmware stores actual degrees separately.
         g_rotation = p.isKey("rotDeg") ? p.getInt("rotDeg", 0) : p.getInt("rot", 0) * 90;
@@ -2003,6 +2004,7 @@ void setup() {
         ui_show_view(g_lastView);
         ui_set_view_changed_cb([](int idx) {
             if (idx >= 4) return;   // settings, photo and ISS pages are never the start view after a reboot
+            if (g_viewAuto) return;  // only the idle clock moved the page: nothing to remember
             if (idx == g_lastView) return;
             g_lastView = idx;
             Preferences q;
@@ -2442,6 +2444,21 @@ void loop() {
     // radar sends the clock away at once. The clock needs the radar view on screen and a
     // known time (radar::setClock refuses without one, and is asked again next pass).
     g_idle = g_idleDimMs > 0 && display::inactiveMs() > g_idleDimMs;
+    // The idle clock lives on the radar page. Idle on another page (list, stats, weather, ISS)
+    // -> go to the radar for the clock, and back to that page with the next touch. Not from
+    // the settings (they would close) or the photo page (it may be meant to stay up).
+    static int clockReturn = -1;
+    if (g_clockOn && g_idle && clockReturn < 0 && !ui_message_up()) {
+        const int v = ui_current_view();
+        if (v == 1 || v == 2 || v == 3 || v == 6) {
+            clockReturn = v;
+            g_viewAuto = true; ui_show_view(0); g_viewAuto = false;
+        }
+    }
+    if (!g_idle && clockReturn >= 0) {
+        g_viewAuto = true; ui_show_view(clockReturn); g_viewAuto = false;
+        clockReturn = -1;
+    }
     const bool wantClock = g_clockOn && g_idle && ui_sweep_visible();
     g_clockHold = wantClock && radar::emergencyInRange();      // an emergency nearby: radar stays up
     const bool showClock = wantClock && !g_clockHold;

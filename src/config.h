@@ -1,7 +1,7 @@
 #pragma once
 // Capsule Radar — build & user configuration.
 
-#define FW_VERSION "1.8.0-de17"   // deutsche Version; shown on the web config page + Stats screen; bump on release
+#define FW_VERSION "1.8.0-de18"   // deutsche Version; shown on the web config page + Stats screen; bump on release
 
 // Überschrift der Einstellungen-Seite am Gerät (links vom Radar).
 #define UI_SETTINGS_TITLE "LISAS EINSTELLUNGEN"
@@ -129,7 +129,7 @@ static const float WEB_RANGE_KM[]   = {10.0f, 15.0f, 25.0f, 30.0f, 50.0f, 100.0f
 #define BATT_CPU_MHZ        160            // on battery, screen on
 #define BATT_DARK_CPU_MHZ   80             // on battery, screen dark
 #define DISPLAY_SAVE_MS     200            // LVGL tick while the panel is dark on battery
-#define BATT_OFF_DEFAULT    2              // index into "Bildschirm aus (Akku)": Nie/1/2/5/10 min
+#define BATT_OFF_DEFAULT    2              // index into "Display aus (Akku)": Nie/5/10/15/30 min -> 10 min
 // Idle clock: instead of dimming, the radar animates into an analog clock (clock_face.h has
 // the animation, radar_view.cpp the dial and the dimmed scene, display.cpp's compositor the
 // moving hands). Angles 0 = 12 o'clock; lengths are fractions of RADAR_R_OUTER_PX.

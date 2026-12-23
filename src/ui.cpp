@@ -1007,6 +1007,9 @@ int ui_sweep_masks(int16_t out[][5], int max) {
     return n;
 }
 
+static int active_view_index(void);
+int ui_current_view(void) { return active_view_index(); }
+
 static int active_view_index(void) {
     if (!s_tv) return 0;
     lv_obj_t *act = lv_tileview_get_tile_act(s_tv);
@@ -1206,7 +1209,7 @@ static const char *const kSetTrail[]  = { "Aus", "Kurz", "Mittel", "Lang" };
 static const char *const kSetAlerts[] = { "Aus", "Nur Notfälle", "Neue + Notfälle" };
 static const char *const kSetMap[]    = { "Aus", "Dunkel", "Hell" };
 static const char *const kSetNight[]  = { "Aus", "22-7 Uhr", "23-6 Uhr", "21-8 Uhr" };
-static const char *const kSetBattOff[] = { "Nie", "1 Min.", "2 Min.", "5 Min.", "10 Min." };
+static const char *const kSetBattOff[] = { "Nie", "5 Min.", "10 Min.", "15 Min.", "30 Min." };
 static const char *const kSetRotate[] = { "0\xC2\xB0", "90\xC2\xB0", "180\xC2\xB0", "270\xC2\xB0" };
 static const char *const kSetThemes[] = { "Phosphor", "Orb", "Amber CRT", "Militär" };
 

@@ -49,7 +49,8 @@
 >
 > **Akku-Sparmodus** (nur ohne USB-Strom): WLAN-Stromsparen, Prozessor gedrosselt, Display
 > geht nach der eingestellten Zeit ohne Berührung aus (Einstellungen → „Display aus (Akku)“:
-> Nie / 1 / 2 / 5 / 10 Min., Tippen weckt es).
+> Nie / 5 / 10 / 15 / 30 Min., Standard 10, Tippen weckt es). Die Uhr im Ruhezustand erscheint
+> von jeder Seite aus (außer Einstellungen und Foto); ein Tippen bringt die Seite zurück.
 >
 > **Handy-App:** im Ordner `android/` liegt die App „Lisas Radar“ (`LisasRadar.apk` im Release).
 > Sie findet das Radar im WLAN, zeigt seine Einstellungsseite und schickt mit einem Knopf den
